@@ -26,7 +26,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .logo{width:22px;height:22px;border-radius:6px;background:var(--fill2)}
 .nav{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border-radius:7px;text-align:left;color:var(--ink)}
 .nav:hover{background:var(--fill)}.nav.on{background:var(--fill);font-weight:600}
-.nav .ico{width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px;flex:none}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nav .ico{color:var(--mute)}.sp .ico{color:var(--ink)}.top h1 .ico{width:22px;height:22px;vertical-align:-3px;margin-right:8px}
 .nav .k{margin-left:auto;font-size:12px;color:var(--mute)}
 .sec{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--mute);padding:16px 8px 4px}
 .sp{display:flex;align-items:center;gap:6px;width:100%;padding:6px 8px;border-radius:7px;font-weight:500}
@@ -206,9 +206,12 @@ const STAT=['To do','In progress','Review','Done'],PRI=['Urgent','High','Normal'
 const av=w=>`<span class="av ${people[w].bot?'bot':''}" title="${people[w].n}">${people[w].i}</span>`;
 
 const spaces=[
- {id:'mkt',name:'Marketing',items:[{type:'folder',name:'Launches',lists:[{id:'hol',name:'Holiday bundle'},{id:'q1',name:'Q1 course launch'}]},{type:'list',id:'ig',name:'Instagram content'},{type:'list',id:'news',name:'Newsletter'}]},
- {id:'ops',name:'Business Ops',items:[{type:'list',id:'fin',name:'Finance'},{type:'list',id:'adm',name:'Admin & legal'},{type:'folder',name:'Products',lists:[{id:'shop',name:'Shop listings'},{id:'sup',name:'Customer support'}]}]},
- {id:'pp',name:'Private Practice',items:[{type:'list',id:'cli',name:'Client care'},{type:'list',id:'bill',name:'Billing'},{type:'list',id:'ceu',name:'CEUs & licensing'}]}];
+ {id:'mkt',name:'Marketing Hub',ic:'mega',items:[{type:'folder',name:'Launches',lists:[{id:'hol',name:'Holiday bundle'},{id:'q1',name:'Q1 course launch'}]},{type:'list',id:'ig',name:'Instagram content'},{type:'list',id:'news',name:'Newsletter'}]},
+ {id:'ch',name:'Client Hub',ic:'people',items:[{type:'list',id:'pipe',name:'Consult pipeline'},{type:'list',id:'cli',name:'Active consults'},{type:'list',id:'fol',name:'Follow-ups'}]},
+ {id:'ops',name:'Business Operations',ic:'brief',items:[{type:'list',id:'fin',name:'Finance'},{type:'list',id:'adm',name:'Admin & legal'},{type:'folder',name:'Products',lists:[{id:'shop',name:'Shop listings'},{id:'sup',name:'Customer support'}]}]},
+ {id:'web',name:'Apps & Website',ic:'globe',items:[{type:'list',id:'site',name:'Website'},{type:'list',id:'apps',name:'Apps'},{type:'list',id:'bugs',name:'Bugs & fixes'}]}];
+const IC={mega:'<path d="M3 10v4l11 5V5L3 10zM14 8h3a4 4 0 0 1 0 8h-3M6 15l1 5h3l-1-4"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2.2 5 5.5"/>',brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/>',folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',all:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',doc:'<path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h7M9 17h5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const icon=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[k]||IC.folder}</svg>`;
 let L={};
 const index=()=>{L={};spaces.forEach(s=>s.items.forEach(it=>it.type==='folder'?it.lists.forEach(l=>L[l.id]={...l,space:s,folder:it.name}):L[it.id]={...it,space:s,folder:null}))};index();
 
@@ -230,23 +233,25 @@ const tasks=[
  mk('Renew business license','adm',0,'C',20,2),
  mk('Update product listing photos','shop',1,'E',5,3),
  mk('Answer refund requests','sup',0,'B',0,2),
- mk('Prep client progress reports','cli',1,'E',1,1,{doc:'d4'}),
- mk('Submit insurance claims','bill',0,'E',-1,0),
- mk('Complete 3 CEU hours','ceu',0,'E',25,2),
- mk('Website footer refresh','adm',3,'C',-5,3),
+ mk('Prep notes for Thursday consult','cli',1,'E',1,1,{doc:'d4'}),
+ mk('Send proposal to discovery-call lead','pipe',0,'E',-1,0),
+ mk('Send consult recap and replay link','fol',0,'C',4,2),
+ mk('Website footer refresh','site',3,'C',-5,3),
+ mk('Fix checkout button on mobile','bugs',1,'C',2,1),
+ mk('Plan Nook v1 build','apps',0,'C',10,2,{doc:'d5'}),
  mk('Plan collab post with partner account','ig',3,'C',-3,2),
  mk('Write onboarding email for new buyers','q1',2,'B',4,2)];
 const docs=[
  {id:'d1',title:'Brand voice guide',sp:'mkt',by:'E',body:'<h2>How we sound</h2><p>Warm, clear, a little playful. We write like we talk to a friend over coffee.</p><div class="call">Never: jargon, fake urgency, ALL CAPS.</div>'},
  {id:'d2',title:'Holiday bundle launch plan',sp:'mkt',by:'C',body:'<h2>Dates</h2><p>Cart opens Dec 8, closes Dec 15.</p><h2>Checklist</h2><div class="todo">Sales page live</div><div class="todo">3 launch emails scheduled</div><div class="todo">6 Reels batched</div>'},
  {id:'d3',title:'SOP: Monthly bookkeeping',sp:'ops',by:'E',body:'<p>Do this on the 3rd of every month.</p><div class="todo">Download Stripe and Campus payouts</div><div class="todo">Match against bank</div><div class="todo">Send summary to CPA</div>'},
- {id:'d4',title:'Client intake checklist',sp:'pp',by:'E',body:'<h2>Before the first session</h2><div class="todo">Intake form signed</div><div class="todo">Insurance verified</div>'},
+ {id:'d4',title:'Consult intake checklist',sp:'ch',by:'E',body:'<h2>Before the call</h2><div class="todo">Intake form received</div><div class="todo">Payment received in Stripe</div><div class="todo">Calendar invite with Zoom link sent</div>'},
  {id:'d5',title:'How our AI bots work here',sp:'',by:'C',body:'<p>Bots log in with their own API key, appear as <b>Nook Bot</b> in activity, and can read and write tasks and docs.</p><div class="call">Bots never delete. They archive.</div>'}];
 const F0={who:'any',space:'any',st:'open',due:'any',pri:'any',by:'due',q:''};
 const views=[{n:'All open',f:{}},{n:'My week',f:{who:'me',due:'week'}},{n:'Overdue',f:{due:'over'}},{n:'Urgent & high',f:{pri:'hi'},pin:1},{n:'Needs review',f:{st:'2',by:'who'},pin:1}];
 let vi=0,filt={...F0},mode={},open=0,period='30d',focusWho='me',closed=new Set(),adding='',saving=false;
 const keys=[{n:'Nook Bot (Claude)',s:'Read + write',u:'2 min ago'},{n:'Zapier',s:'Read only',u:'Yesterday'}];
-const ints=[{n:'Stripe',w:'Revenue: sales by product, refunds, payouts',on:1},{n:'Flodesk',w:'New subscribers, open and click rates, last email',on:1},{n:'Instagram',w:'Followers, reach, engagement, top post (Meta Business login)',on:0},{n:'Weather',w:'Morning forecast for your city',on:1}];
+const ints=[{n:'Stripe',w:'Revenue: sales by product, refunds, payouts',on:1},{n:'Flodesk',w:'New subscribers, open and click rates, last email',on:1},{n:'Instagram',w:'Followers, reach, engagement, top post (Business/Creator account via Meta login)',on:0},{n:'Weather',w:'Morning forecast for New Braunfels, TX 78130',on:1},{n:'Quote of the day',w:'Pulled each morning from ZenQuotes (free, credit link shown)',on:1}];
 const task=id=>tasks.find(t=>t.id===+id);
 const sortT=a=>a.sort((x,y)=>(x.st===3)-(y.st===3)||(x.due||'9')<(y.due||'9')?-1:1);
 
@@ -255,15 +260,15 @@ function side(){
  const h=location.hash.slice(1)||'home',oc=id=>tasks.filter(t=>t.list===id&&t.st<3).length;
  const li=(l,inF)=>`<button class="li ${inF?'in':''} ${h==='list-'+l.id?'on':''}" data-go="list-${l.id}">${esc(l.name)}<span class="c">${oc(l.id)||''}</span></button>`;
  $('#side').innerHTML=`<div class="brand"><span class="logo"></span>Nook</div>
- <button class="nav" data-act="pal"><span class="ico"></span>Search<span class="k">Ctrl K</span></button>
- ${[['home','Home'],['everything','Everything'],['docs','Docs']].map(([k,n])=>`<button class="nav ${h===k||(k==='docs'&&h.startsWith('doc'))?'on':''}" data-go="${k}"><span class="ico"></span>${n}${k==='everything'?`<span class="k">${tasks.filter(t=>t.st<3).length}</span>`:''}</button>`).join('')}
+ <button class="nav" data-act="pal">${icon('search')}Search<span class="k">Ctrl K</span></button>
+ ${[['home','Home','home'],['everything','Everything','all'],['docs','Docs','doc']].map(([k,n,ic])=>`<button class="nav ${h===k||(k==='docs'&&h.startsWith('doc'))?'on':''}" data-go="${k}">${icon(ic)}${n}${k==='everything'?`<span class="k">${tasks.filter(t=>t.st<3).length}</span>`:''}</button>`).join('')}
  <div class="sec">Spaces<button class="btn" style="min-height:0;padding:0 6px;border:0" data-act="newspace" aria-label="New space">+</button></div>
  ${adding==='__space'?`<form class="inl" data-form="space"><input name="n" placeholder="Space name" autofocus></form>`:''}
- ${spaces.map(s=>`<button class="sp ${closed.has(s.id)?'closed':''}" data-tog="${s.id}"><span class="car">▼</span>${esc(s.name)}<span class="add" role="button" tabindex="0" data-add="${s.id}" aria-label="Add list or folder">+</span></button>
+ ${spaces.map(s=>`<button class="sp ${closed.has(s.id)?'closed':''}" data-tog="${s.id}"><span class="car">▼</span>${icon(s.ic)}${esc(s.name)}<span class="add" role="button" tabindex="0" data-add="${s.id}" aria-label="Add list or folder">+</span></button>
   ${closed.has(s.id)?'':`${adding===s.id?`<form class="inl" data-form="${s.id}"><input name="n" placeholder="Name" autofocus><select name="k"><option value="list">List</option><option value="folder">Folder</option></select></form>`:''}
   ${s.items.map(it=>it.type==='folder'?`<div class="fold">${esc(it.name)}</div>${it.lists.map(l=>li(l,1)).join('')}`:li(it)).join('')}`}`).join('')}
  <div class="grow"></div>
- <button class="nav ${h==='team'?'on':''}" data-go="team"><span class="ico"></span>Settings & API</button>
+ <button class="nav ${h==='team'?'on':''}" data-go="team">${icon('gear')}Settings & API</button>
  <button class="who" data-act="swap">${av(me)}<span>${people[me].n}<small>Admin · tap to switch account</small></span></button>`;
 }
 
@@ -285,7 +290,7 @@ const row=(t,crumb)=>{const n=t.due?diff(t.due):null;return`<div class="row ${t.
 const seed=k=>{let s=k;return()=>(s=(s*9301+49297)%233280)/233280};
 function spark(k,up){const r=seed(k),n=24;let v=40,p=[];for(let i=0;i<n;i++){v+=(r()-.42)*(up?9:6);v=Math.max(6,Math.min(28,v/1.4+8));p.push([i*100/(n-1),30-v])}const pts=p.map(q=>q.join(',')).join(' ');return`<svg class="spark" viewBox="0 0 100 30" preserveAspectRatio="none"><polygon class="area" points="0,30 ${pts} 100,30"/><polyline points="${pts}"/></svg>`}
 const M={'7d':{rev:'$4,820',rd:'+12% vs prior 7 days',ord:96,prod:[['Holiday bundle',2410],['Speech toolkit',1350],['Templates',1060]],fl:'214',op:'48%',cl:'4.1%',ig:'+386',ir:'58k',ie:'5.2%'},'30d':{rev:'$18,940',rd:'+8% vs prior 30 days',ord:371,prod:[['Holiday bundle',7210],['Speech toolkit',6480],['Templates',5250]],fl:'1,126',op:'46%',cl:'3.8%',ig:'+1,540',ir:'212k',ie:'4.9%'},'MTD':{rev:'$2,310',rd:`${T0.getDate()} days into ${T0.toLocaleDateString('en-US',{month:'long'})}`,ord:44,prod:[['Holiday bundle',1290],['Speech toolkit',610],['Templates',410]],fl:'96',op:'51%',cl:'4.4%',ig:'+140',ir:'19k',ie:'5.6%'}};
-const QUOTES=[['Small steps every day.','Unknown'],['Done is better than perfect.','Sheryl Sandberg'],['The secret of getting ahead is getting started.','Mark Twain'],['Make it simple, but significant.','Don Draper']];
+const QUOTES=[['The secret of getting ahead is getting started.','Mark Twain'],['Well done is better than well said.','Benjamin Franklin'],['It always seems impossible until it is done.','Nelson Mandela'],['Action is the foundational key to all success.','Pablo Picasso']];
 const clock=()=>new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 setInterval(()=>{const c=document.getElementById('clock');if(c)c.textContent=clock()},15000);
 function home(){
@@ -296,8 +301,8 @@ function home(){
  const buck=[['Overdue',t=>diff(t.due)<0],['Today',t=>diff(t.due)===0],['Next 3 days',t=>diff(t.due)>0]];
  $('#view').innerHTML=`<div class="morning">
   <div class="card"><div class="clock" id="clock">${clock()}</div><div class="muted">${T0.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</div></div>
-  <div class="card wx"><div class="wxi" aria-hidden="true"></div><div><div class="big">54°</div><div class="small">Partly cloudy · H 61° L 45°</div><div class="small muted">Your city (set in Settings) · sample</div></div></div>
-  <div class="card quote"><div class="qt">“${esc(q[0])}”</div><div class="small muted">${esc(q[1])} · new quote every morning</div></div></div>
+  <div class="card wx"><div class="wxi" aria-hidden="true"></div><div><div class="big">62°</div><div class="small">Sunny · H 68° L 44°</div><div class="small muted">New Braunfels, TX · sample</div></div></div>
+  <div class="card quote"><div class="qt">“${esc(q[0])}”</div><div class="small muted">${esc(q[1])} · quote of the day via <a href="https://zenquotes.io" style="color:inherit">ZenQuotes</a></div></div></div>
  <div class="kpis">
   <div class="card"><h3>Revenue · Stripe<span class="grow"></span><span class="small muted">sample</span></h3><div class="big">${m.rev}</div><div class="delta">${m.rd} · ${m.ord} orders</div>${spark(7,1)}
    <div class="brk">${m.prod.map(([n,v])=>`<div><span>${n}</span><span class="bar"><i style="width:${v/tot*100}%"></i></span><b>${Math.round(v/tot*100)}%</b></div>`).join('')}</div></div>
@@ -348,7 +353,7 @@ const evres=()=>{const a=tasks.filter(t=>match(t,filt)),md=mode.everything||'lis
 /* ---------- LIST (space › folder › list) ---------- */
 function list(id){
  const l=L[id];if(!l)return go('home');const md=mode[id]||'list',mine=tasks.filter(t=>t.list===id);
- top(esc(l.name),`${esc(l.space.name)}${l.folder?' › '+esc(l.folder):''}`,vseg(id)+newBtn);
+ top(icon(l.space.ic)+esc(l.name),`${esc(l.space.name)}${l.folder?' › '+esc(l.folder):''}`,vseg(id)+newBtn);
  let h='';
  if(md==='list')h=STAT.map((s,i)=>{const a=sortT(mine.filter(t=>t.st===i));return`<div class="grp">${s} <span>${a.length}</span></div>${a.map(t=>row(t)).join('')}${i<3?`<form class="addrow" data-form="add" data-st="${i}"><input name="n" placeholder="+ Add task" aria-label="Add task to ${s}"></form>`:''}`}).join('');
  else if(md==='board')h=board(mine);
@@ -440,9 +445,9 @@ function qa(on,pre={}){$('#qa').classList.toggle('on',on);if(!on){if($('#qa').co
  $('#qat').value='';$('#qat').focus()}
 
 /* ---------- notes ---------- */
-const NOTES={home:['Morning briefing, top to bottom: time, weather, quote of the day, then revenue (Stripe), email (Flodesk) and Instagram, then today\'s tasks.','One date range switch (7d / 30d / MTD) controls all three number cards.','Focus list shows only overdue, today and next 3 days. Switch between me, the other admin, or everyone.','Right column = any saved filter from Everything that you pinned. Pin and unpin from the Everything page.','Only one primary button on the page: + New task. Everything else lives in Search (Ctrl K) or on hover.'],
+const NOTES={home:['Weather is for New Braunfels, TX. The quote comes from ZenQuotes once a day; the server saves it so it loads instantly.','Morning briefing, top to bottom: time, weather, quote of the day, then revenue (Stripe), email (Flodesk) and Instagram, then today\'s tasks.','One date range switch (7d / 30d / MTD) controls all three number cards.','Focus list shows only overdue, today and next 3 days. Switch between me, the other admin, or everyone.','Right column = any saved filter from Everything that you pinned. Pin and unpin from the Everything page.','Only one primary button on the page: + New task. Everything else lives in Search (Ctrl K) or on hover.'],
  everything:['Every task from every space and folder in one list. Tasks never live only here; this is a lens.','Tabs = saved views. Change filters, then Save as view. Pin a view to show it on Home.','Group by any Dropdown or Person custom field, e.g. Group: Platform.','Filters are plain dropdown chips. A chip turns bold when it differs from the default, so you can see what is filtered.'],
- list:['Open any task: custom fields sit under the core fields. + Add custom field takes a name and one of 10 types (text, number, currency, dropdown, tags, date, checkbox, link, person, rating). No limit on how many.','Hierarchy: Space › Folder (optional) › List › Task › Subtask. Same idea as ClickUp, without the extra layers.','Three views on every list and on Everything: List, Gallery, Kanban. Drag cards between Kanban columns to change status.','Hover a space in the sidebar and press + to add a list or folder.'],
+ list:['Open any task: custom fields sit under the core fields. + Add custom field takes a name and one of 10 types (text, number, currency, dropdown, tags, date, checkbox, link, person, rating). No limit on how many.','Four spaces, each with its own icon: Marketing Hub, Client Hub, Business Operations, Apps & Website.','Hierarchy: Space › Folder (optional) › List › Task › Subtask. Same idea as ClickUp, without the extra layers.','Three views on every list and on Everything: List, Gallery, Kanban. Drag cards between Kanban columns to change status.','Hover a space in the sidebar and press + to add a list or folder.'],
  docs:['Notion-style pages, simplified: a title, a body, and a / menu with 6 blocks. No databases inside docs.','Docs live in the team wiki or inside a space, and link both ways with tasks.','Type / in the body to try the block menu.'],
  team:['Two admin accounts: Chachi and Emily, equal rights. Switch accounts at the bottom of the sidebar to preview.','Bots are members with their own API key, so activity reads "Nook Bot changed…".','One MCP server + one REST API with the same permissions. Self-hosted on your Hostinger VPS.']};
 function notes(k){const n=NOTES[k]||[];$('#nlist').innerHTML=n.map(x=>`<li>${x}</li>`).join('')}
@@ -498,7 +503,7 @@ document.addEventListener('submit',e=>{
  const f=e.target,k=f.dataset.form;if(!k&&f.id!=='qaf')return;e.preventDefault();const val=n=>(f.elements[n]?.value||'').trim();
  if(f.id==='qaf'){const t=mk(val('_')||$('#qat').value.trim(),val('list'),0,val('who'),null,+val('pri'));t.due=val('due');t.log=[{who:me,txt:'created this task',sys:1}];if(!t.t)return;tasks.push(t);qa(false);render();return}
  const n=val('n');if(!n){adding='';saving=false;render();return}
- if(k==='space'){spaces.push({id:'s'+Date.now(),name:n,items:[]});adding=''}
+ if(k==='space'){spaces.push({id:'s'+Date.now(),name:n,ic:'folder',items:[]});adding=''}
  else if(k==='view'){views.push({n,f:{...filt}});vi=views.length-1;saving=false}
  else if(k==='add'){const t=mk(n,location.hash.slice(6),+f.dataset.st,me,null,2);t.log=[{who:me,txt:'created this task',sys:1}];tasks.push(t);render();document.querySelector(`form[data-st="${f.dataset.st}"] input`)?.focus();return}
  else if(k==='sub'){task(open).subs.push({t:n,d:false});panel();$('#panel form[data-form="sub"] input').focus();return}
